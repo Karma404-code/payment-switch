@@ -1,12 +1,42 @@
 package com.mnps.payment.qr.entity;
 
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
 public record QrPayload(String gatewayTransactionId,
                         PointOfInitiation pointOfInitiation,
                         Merchant merchant,
                         Acquirer acquirer,
                         Transaction transaction) {
-    enum PointOfInitiation {
-        STATIC, DYNAMIC
+
+    public enum PointOfInitiation {
+        STATIC, DYNAMIC;
+
+        static PointOfInitiation fromString(String value) {
+            return switch (value) {
+                case "static" -> STATIC;
+                case "dynamic" -> DYNAMIC;
+                default -> throw new  IllegalArgumentException("Invalid PointOfInitiation: " + value);
+            };
+        }
+    }
+    public JsonObject toJson() {
+        return Json.createObjectBuilder()
+                .add("gatewayTransactionId", gatewayTransactionId)
+                .add("pointOfInitiation", pointOfInitiation.name().toLowerCase())
+                .add("merchant", merchant.toJson())
+                .add("acquirer", acquirer.toJson())
+                .add("transaction", transaction.toJson())
+                .build();
+    }
+
+    public static QrPayload fromJson(JsonObject jsonObject) {
+        return new QrPayload(
+                jsonObject.getString("gatewayTransactionId"),
+                PointOfInitiation.fromString(jsonObject.getString("pointOfInitiation")),
+                Merchant.fromJson(jsonObject.getJsonObject("merchant")),
+                Acquirer.fromJson(jsonObject.getJsonObject("acquirer")),
+                Transaction.fromJson(jsonObject.getJsonObject("transaction"))
+        );
     }
 }
 
