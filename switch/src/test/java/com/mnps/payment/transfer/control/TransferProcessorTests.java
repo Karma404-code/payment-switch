@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TransferProcessorTests {
@@ -36,7 +37,10 @@ public class TransferProcessorTests {
                 nprCode,
                 "test");
         TransferOutcome outcome = TransferProcessor.process(request, accounts);
-        assertThat(outcome).isInstanceOf(TransferOutcome.AccountNotFound.class);
+        assertThat(outcome)
+                .isInstanceOf(TransferOutcome.AccountNotFound.class)
+                .extracting("accountId")
+                .isEqualTo(nullId);
     }
 
     @Test
@@ -49,7 +53,10 @@ public class TransferProcessorTests {
                 nprCode,
                 "test");
         TransferOutcome outcome = TransferProcessor.process(request, accounts);
-        assertThat(outcome).isInstanceOf(TransferOutcome.AccountNotFound.class);
+        assertThat(outcome)
+                .isInstanceOf(TransferOutcome.AccountNotFound.class)
+                .extracting("accountId")
+                .isEqualTo(nullId);
     }
 
     @Test
@@ -63,11 +70,14 @@ public class TransferProcessorTests {
                 "test"
         );
         TransferOutcome outcome = TransferProcessor.process(request, accounts);
-        assertThat(outcome).isInstanceOf(TransferOutcome.InsufficientFunds.class);
+        assertThat(outcome)
+                .isInstanceOf(TransferOutcome.InsufficientFunds.class)
+                .extracting("sourceId")
+                .isEqualTo(sourceId);
     }
 
     @Test
-    void process_successfulTransfer_returnSuccess() {
+    void process_validRequest_returnSuccess() {
         var accounts = createAccounts();
         TransferRequest request = new TransferRequest(
                 sourceId,
@@ -78,7 +88,13 @@ public class TransferProcessorTests {
         );
         TransferOutcome outcome = TransferProcessor.process(request, accounts);
         assertThat(outcome).isInstanceOf(TransferOutcome.Success.class);
-        assertThat(accounts.get(sourceId).balance())
-                .isEqualTo(initialBalance.subtract(validAmount));
+
+        var success = (TransferOutcome.Success) outcome;
+        assertThat(success.transactionId()).isNotBlank();
+        assertThat(success.updatedSource().balance()).isEqualByComparingTo(initialBalance.subtract(validAmount));
+        assertThat(success.updatedDestination().balance()).isEqualByComparingTo(initialBalance.add(validAmount));
+        assertThat(accounts)
+            .contains(entry(sourceId, success.updatedSource()))
+            .contains(entry(destinationId, success.updatedDestination()));
     }
 }
