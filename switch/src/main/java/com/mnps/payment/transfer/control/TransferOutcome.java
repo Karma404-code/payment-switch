@@ -9,5 +9,5 @@ public sealed interface TransferOutcome permits
 
     record Success(String transactionId, Account updatedSource, Account updatedDestination) implements TransferOutcome {}
     record AccountNotFound(String accountId) implements TransferOutcome {}
-    record InsufficientFunds(String accountId) implements TransferOutcome {}
+    record InsufficientFunds(String sourceId) implements TransferOutcome {}
 }
