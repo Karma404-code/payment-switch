@@ -1,34 +1,37 @@
 package com.mnps.payment.qr.boundary;
 
-import com.mnps.payment.qr.control.QrPaymentOutcome;
 import com.mnps.payment.qr.control.QrPaymentProcessor;
 import com.mnps.payment.qr.entity.QrPayload;
+import com.mnps.payment.transfer.boundary.TransferFacade;
+import com.mnps.payment.transfer.control.TransferOutcome;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class QrPaymentFacade {
 
-    ResponseEntity<JsonObject> process(JsonObject requestJson) {
+    @Autowired TransferFacade transferFacade;
+    String payerAccountId = "Payer-001"; // get from e-gateway
+    public JsonObject process(JsonObject requestJson) {
         QrPayload qrPayload = QrPayload.fromJson(requestJson);
-        QrPaymentOutcome outcome = QrPaymentProcessor.initiate(qrPayload);
+        TransferOutcome outcome = QrPaymentProcessor.initiate(qrPayload, transferFacade, payerAccountId);
 
         return switch (outcome) {
-            case QrPaymentOutcome.Success success -> successResponse(success.qrPayload());
-            case QrPaymentOutcome.InvalidPayload invalid -> ResponseEntity.badRequest().body(errorJson(invalid.reason()));
-            case QrPaymentOutcome.InsufficientFunds ignored -> ResponseEntity.unprocessableContent().body(errorJson("Insufficient Funds"));
+            case TransferOutcome.Success success -> successToJson(success, qrPayload);
+            case TransferOutcome.AccountNotFound anf -> errorToJson("Account not found: " + anf.accountId());
+            case TransferOutcome.InsufficientFunds isf -> errorToJson("Insufficient Funds: " + isf.sourceId());
         };
     }
 
-    ResponseEntity<JsonObject> successResponse(QrPayload qrPayload) {
-        // transferFacade.transfer(qrPayload)
-        var responseJson = qrPayload.toJson();
-        return ResponseEntity.ok(responseJson);
+    JsonObject successToJson(TransferOutcome.Success success, QrPayload qrPayload) {
+        return Json.createObjectBuilder()
+                .add("transactionId", success.transactionId())
+                .add("qrPayload", qrPayload.toJson())
+                .build();
     }
-
-    JsonObject errorJson(String reason) {
+    JsonObject errorToJson(String reason) {
         return Json.createObjectBuilder()
                 .add("error", reason)
                 .build();

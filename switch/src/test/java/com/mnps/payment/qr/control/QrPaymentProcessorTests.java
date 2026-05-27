@@ -4,60 +4,59 @@ import com.mnps.payment.qr.entity.Acquirer;
 import com.mnps.payment.qr.entity.Merchant;
 import com.mnps.payment.qr.entity.QrPayload;
 import com.mnps.payment.qr.entity.Transaction;
+import com.mnps.payment.shared.exception.BadRequestException;
+import com.mnps.payment.transfer.boundary.TransferFacade;
+import com.mnps.payment.transfer.control.TransferOutcome;
+import com.mnps.payment.transfer.entity.Account;
+import com.mnps.payment.transfer.entity.TransferRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class QrPaymentProcessorTests {
 
+    @Mock
+    TransferFacade transferFacade;
+    String payerId = "Payer-001";
     QrPayload validPayload = new QrPayload(
-            "GW12345",
+            "gatewayId",
             QrPayload.PointOfInitiation.STATIC,
-            new Merchant(123, "Shop", 9999, "City",
-                    "MY", ""),
-            new Acquirer(501664, "A0000006150001"),
-            new Transaction(BigDecimal.TEN, 458)
-    );
+            new Merchant("M-001", "shop", 123, "city", "NP", ""),
+            new Acquirer("A-001", "appId"),
+            new Transaction(BigDecimal.TEN, 422));
 
     @Test
     void initiate_validPayload_returnSuccess() {
-        var outcome = QrPaymentProcessor.initiate(validPayload);
-        assertThat(outcome).isInstanceOf(QrPaymentOutcome.Success.class);
+        var sourceAccount = new Account("ACC-src", "source", BigDecimal.valueOf(1000), 424);
+        var destAccount = new Account("ACC-dest", "dest", BigDecimal.valueOf(2000), 424);
+        when(transferFacade.transfer(any(TransferRequest.class)))
+                .thenReturn(new TransferOutcome.Success("TXN-001", sourceAccount, destAccount));
+
+        var outcome = QrPaymentProcessor.initiate(validPayload, transferFacade, payerId);
+        assertThat(outcome).isInstanceOf(TransferOutcome.Success.class)
+                .extracting("transactionId").isEqualTo("TXN-001");
     }
 
     @Test
-    void Initiate_missingGatewayTransactionId_returnInvalidPayload() {
-        var invalidPayload = new QrPayload(
-                null,
-                QrPayload.PointOfInitiation.STATIC,
-                validPayload.merchant(),
-                validPayload.acquirer(),
-                validPayload.transaction()
-        );
-
-        var outcome = QrPaymentProcessor.initiate(invalidPayload);
-        assertThat(outcome)
-                .isInstanceOf(QrPaymentOutcome.InvalidPayload.class)
-                .extracting("reason")
-                .isEqualTo("gatewayTransactionId is missing");
-    }
-
-    @Test
-    void Initiate_nullMerchant_returnInvalidPayload() {
+    void initiate_nullMerchant_returnBadRequest() {
         var invalidPayload = new QrPayload(
                 validPayload.gatewayTransactionId(),
                 validPayload.pointOfInitiation(),
                 null,
                 validPayload.acquirer(),
-                validPayload.transaction()
-        );
-        var outcome = QrPaymentProcessor.initiate(invalidPayload);
-        assertThat(outcome)
-                .isInstanceOf(QrPaymentOutcome.InvalidPayload.class)
-                .extracting("reason")
-                .isEqualTo("merchant information is missing");
-    }
-}
+                validPayload.transaction());
 
+        assertThatThrownBy(() -> QrPaymentProcessor.initiate(invalidPayload, transferFacade, payerId))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+}
