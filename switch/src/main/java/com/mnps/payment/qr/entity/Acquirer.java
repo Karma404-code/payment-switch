@@ -3,7 +3,7 @@ package com.mnps.payment.qr.entity;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 
-public record Acquirer(long id,
+public record Acquirer(String id,
                        String applicationId) {
     public JsonObject toJson() {
         return Json.createObjectBuilder()
@@ -14,7 +14,7 @@ public record Acquirer(long id,
 
     public static Acquirer fromJson(JsonObject jsonObject) {
         return new Acquirer(
-                jsonObject.getJsonNumber("id").longValue(),
+                jsonObject.getString("id"),
                 jsonObject.getString("applicationId")
         );
     }

@@ -3,7 +3,7 @@ package com.mnps.payment.qr.entity;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 
-public record Merchant(long id,
+public record Merchant(String id,
                        String name,
                        int categoryCode,
                        String city,
@@ -22,7 +22,7 @@ public record Merchant(long id,
 
     public static Merchant fromJson(JsonObject jsonObject) {
         return new Merchant(
-                jsonObject.getJsonNumber("id").longValue(),
+                jsonObject.getString("id"),
                 jsonObject.getString("name"),
                 jsonObject.getInt("categoryCode"),
                 jsonObject.getString("city"),
