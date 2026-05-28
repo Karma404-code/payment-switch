@@ -1,5 +1,6 @@
 package com.mnps.payment.egateway.boundary;
 
+import com.mnps.payment.shared.exception.BadRequestException;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
@@ -26,9 +27,8 @@ public class GatewayController {
         try (JsonReader reader = Json.createReader(new StringReader(requestBody))) {
             requestJson = reader.readObject();
         } catch (Exception e) {
-            throw new IllegalStateException("Invalid Json request");
+            throw new BadRequestException("Invalid Json request");
         }
-        var result = gatewayFacade.process(requestJson);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(gatewayFacade.process(requestJson));
     }
 }
