@@ -1,4 +1,4 @@
-package com.mnps.payment.shared.exception;
+package com.mnps.payment.shared.exception.control;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
