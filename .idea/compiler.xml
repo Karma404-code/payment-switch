@@ -6,13 +6,20 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="switch" />
+        <module name="payment-st" />
+        <module name="payment" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="payment-switch-st" target="25" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="switch" options="-parameters" />
+      <module name="payment" options="-parameters" />
+      <module name="payment-st" options="-parameters" />
+      <module name="payment-switch-st" options="-parameters" />
+      <module name="switch" options="" />
     </option>
   </component>
 </project>
