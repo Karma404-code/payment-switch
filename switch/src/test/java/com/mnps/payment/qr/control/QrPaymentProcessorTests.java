@@ -4,7 +4,7 @@ import com.mnps.payment.qr.entity.Acquirer;
 import com.mnps.payment.qr.entity.Merchant;
 import com.mnps.payment.qr.entity.QrPayload;
 import com.mnps.payment.qr.entity.Transaction;
-import com.mnps.payment.shared.exception.BadRequestException;
+import com.mnps.payment.shared.exception.control.BadRequestException;
 import com.mnps.payment.transfer.boundary.TransferFacade;
 import com.mnps.payment.transfer.control.TransferOutcome;
 import com.mnps.payment.transfer.entity.Account;

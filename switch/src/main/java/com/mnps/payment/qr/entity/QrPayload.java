@@ -2,6 +2,7 @@ package com.mnps.payment.qr.entity;
 
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
+
 public record QrPayload(String gatewayTransactionId,
                         PointOfInitiation pointOfInitiation,
                         Merchant merchant,

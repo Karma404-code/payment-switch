@@ -1,7 +1,7 @@
 package com.mnps.payment.qr.control;
 
 import com.mnps.payment.qr.entity.QrPayload;
-import com.mnps.payment.shared.exception.BadRequestException;
+import com.mnps.payment.shared.exception.control.BadRequestException;
 import com.mnps.payment.transfer.boundary.TransferFacade;
 import com.mnps.payment.transfer.control.TransferOutcome;
 import com.mnps.payment.transfer.entity.TransferRequest;
@@ -25,12 +25,4 @@ public interface QrPaymentProcessor {
 
         return transferFacade.transfer(transferRequest);
     }
-
-    /*private static QrPaymentOutcome mapToQrOutcome(TransferOutcome outcome, QrPayload payload) {
-        return switch (outcome) {
-            case TransferOutcome.Success s -> new QrPaymentOutcome.Success(payload, s.transactionId());
-            case TransferOutcome.AccountNotFound anf -> new QrPaymentOutcome.InvalidPayload("Account not found: " + anf.accountId());
-            case TransferOutcome.InsufficientFunds isf -> new QrPaymentOutcome.InsufficientFunds(isf.sourceId());
-        };
-    }*/
 }

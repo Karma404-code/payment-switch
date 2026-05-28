@@ -2,7 +2,7 @@ package com.mnps.payment.egateway.boundary;
 
 import com.mnps.payment.egateway.entity.TransactionType;
 import com.mnps.payment.qr.boundary.QrPaymentFacade;
-import com.mnps.payment.shared.exception.BadRequestException;
+import com.mnps.payment.shared.exception.control.BadRequestException;
 import jakarta.json.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

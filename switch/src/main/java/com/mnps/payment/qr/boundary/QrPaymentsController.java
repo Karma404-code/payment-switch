@@ -1,6 +1,6 @@
 package com.mnps.payment.qr.boundary;
 
-import com.mnps.payment.shared.exception.BadRequestException;
+import com.mnps.payment.shared.exception.control.BadRequestException;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
