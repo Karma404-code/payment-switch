@@ -19,6 +19,14 @@ public interface TransferProcessor {
             return new TransferOutcome.AccountNotFound(request.destinationAccountId());
         }
 
+        boolean approved = IssuerSimulator.authorize(source.accountId(),
+                destination.accountId(),
+                request.amount());
+
+        if (!approved) {
+            return new TransferOutcome.IssuerDeclined(source.accountId());
+        }
+
         if (source.balance().compareTo(request.amount()) < 0) {
             return new TransferOutcome.InsufficientFunds(request.sourceAccountId());
         }
