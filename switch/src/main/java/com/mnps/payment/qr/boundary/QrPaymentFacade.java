@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 public class QrPaymentFacade {
 
     @Autowired TransferFacade transferFacade;
+
     String payerAccountId = "Payer-001"; // get from e-gateway
+
     public JsonObject process(JsonObject requestJson) {
         QrPayload qrPayload = QrPayload.fromJson(requestJson);
         TransferOutcome outcome = QrPaymentProcessor.initiate(qrPayload, transferFacade, payerAccountId);
@@ -22,6 +24,7 @@ public class QrPaymentFacade {
             case TransferOutcome.Success success -> successToJson(success, qrPayload);
             case TransferOutcome.AccountNotFound anf -> errorToJson("Account not found: " + anf.accountId());
             case TransferOutcome.InsufficientFunds isf -> errorToJson("Insufficient Funds: " + isf.sourceId());
+            case TransferOutcome.IssuerDeclined id -> errorToJson("Issuer Declined: " + id.sourceId());
         };
     }
 
