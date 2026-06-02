@@ -31,7 +31,20 @@ public class TransferFacade {
             transferRequest.reference()
         );
         logRepository.save(log);
-
         return outcome;
+    }
+
+    /**
+     * for tests - register an account in in-memory ledger
+     */
+    public void addAccount(Account account) {
+        accounts.put(account.accountId(), account);
+    }
+
+    /**
+     *  for tests - clear in-memory ledger
+     */
+    public void clearAccounts() {
+        accounts.clear();
     }
 }
