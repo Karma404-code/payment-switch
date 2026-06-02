@@ -21,8 +21,8 @@ public class GatewayController {
     @Autowired GatewayFacade gatewayFacade;
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE,
-    produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> transaction(@RequestBody String  requestBody) {
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<String> transaction(@RequestBody String  requestBody) {
         JsonObject requestJson;
         try (JsonReader reader = Json.createReader(new StringReader(requestBody))) {
             requestJson = reader.readObject();
