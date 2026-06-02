@@ -14,12 +14,9 @@ public class QrPaymentFacade {
 
     @Autowired TransferFacade transferFacade;
 
-    String payerAccountId = "Payer-001"; // get from e-gateway
-
-    public JsonObject process(JsonObject requestJson) {
+    public JsonObject process(JsonObject requestJson, String payerAccountId) {
         QrPayload qrPayload = QrPayload.fromJson(requestJson);
         TransferOutcome outcome = QrPaymentProcessor.initiate(qrPayload, transferFacade, payerAccountId);
-
         return switch (outcome) {
             case TransferOutcome.Success success -> successToJson(success, qrPayload);
             case TransferOutcome.AccountNotFound anf -> errorToJson("Account not found: " + anf.accountId());
@@ -31,7 +28,7 @@ public class QrPaymentFacade {
     JsonObject successToJson(TransferOutcome.Success success, QrPayload qrPayload) {
         return Json.createObjectBuilder()
                 .add("transactionId", success.transactionId())
-                .add("qrPayload", qrPayload.toJson())
+                .add("QrPayload", qrPayload.toJson())
                 .build();
     }
     JsonObject errorToJson(String reason) {

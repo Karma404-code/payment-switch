@@ -11,15 +11,19 @@ import org.springframework.stereotype.Service;
 public class GatewayFacade {
 
     @Autowired QrPaymentFacade qrPaymentFacade;
+
     public JsonObject process(JsonObject jsonBody) {
         TransactionType type;
+        String payerAccountId = "Payer-001"; // for QR transaction
+
         try {
             type =  TransactionType.valueOf(jsonBody.getString("transactionType"));
+            //payerAccountId = jsonBody.getString("payerAccountId");
         } catch (IllegalArgumentException | NullPointerException e) {
             throw new BadRequestException("Invalid or missing transactionType");
         }
         return switch (type) {
-            case QR_PAYMENT -> qrPaymentFacade.process(jsonBody);
+            case QR_PAYMENT -> qrPaymentFacade.process(jsonBody, payerAccountId);
         };
     }
 }

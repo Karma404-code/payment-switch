@@ -24,7 +24,7 @@ public interface QrPaymentProcessor {
         }
 
         var transferRequest = new TransferRequest(
-                customerId,  // payer's account (from auth context)
+                customerId,  // payer's account id
                 payload.merchantId(),
                 payload.amount(),
                 payload.currencyCode(),
